@@ -1,3 +1,4 @@
+import { READ_ONLY } from "../types/tool-annotations";
 import { createToolResponse } from "../utils";
 import { ToolNames } from "../types/tool-names.enum";
 import { z } from "zod";
@@ -48,5 +49,6 @@ export const getVcsProviderByRepositoryUrlTool = {
   title: "Find VCS provider by repository URL",
   description: "Finds a VCS provider by repository URL",
   inputSchema,
+  annotations: READ_ONLY,
   handler,
 };

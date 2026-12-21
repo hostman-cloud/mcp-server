@@ -1,3 +1,4 @@
+import { READ_ONLY } from "../types/tool-annotations";
 import { ToolNames } from "../types/tool-names.enum";
 import { createToolResponse } from "../utils";
 import { getDeploySettingsAction } from "../actions/get-deploy-settings.action";
@@ -39,5 +40,6 @@ export const getDeploySettingsTool = {
   description:
     "Returns default deploy settings for various frameworks",
   inputSchema: {},
+  annotations: READ_ONLY,
   handler,
 };

@@ -24,6 +24,44 @@ export const createToolResponse = (text: string) => ({
   content: [{ type: "text" as const, text }],
 });
 
+/**
+ * Wraps a tool body: returns its text, or a readable failure message.
+ * Keeps the try/catch shape of the original tools in one place.
+ */
+export const runTool = async (
+  failure: string,
+  body: () => Promise<string>
+) => {
+  try {
+    return createToolResponse(await body());
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return createToolResponse(`❌ ${failure}. Reason: ${reason}`);
+  }
+};
+
+/**
+ * Keeps log output readable: optional case-insensitive filter, then the last
+ * `tail` lines.
+ */
+export const filterLines = (
+  lines: string[],
+  tail: number,
+  grep?: string
+): string[] => {
+  const needle = grep?.toLowerCase();
+  const kept = needle
+    ? lines.filter((line) => line.toLowerCase().includes(needle))
+    : lines;
+  return kept.slice(-tail);
+};
+
+/**
+ * Tools that are not read-only are registered only when HOSTMAN_ALLOW_WRITES=true.
+ */
+export const writesAllowed = (): boolean =>
+  process.env.HOSTMAN_ALLOW_WRITES === "true";
+
 export const createResourceResponse = (uri: string, text: string) => ({
   contents: [{ uri, text, mimeType: "application/json" }],
 });

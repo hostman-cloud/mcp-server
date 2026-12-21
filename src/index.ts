@@ -4,7 +4,12 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import * as tools from "./tools";
 import * as resources from "./resources";
 import * as prompts from "./prompts";
-import { getVersion } from "./utils";
+import { getVersion, writesAllowed } from "./utils";
+import { WRITE } from "./types/tool-annotations";
+
+type ToolDefinition = (typeof tools)[keyof typeof tools] & {
+  annotations?: typeof WRITE;
+};
 
 const startServer = async () => {
   const server = new McpServer(
@@ -22,24 +27,24 @@ const startServer = async () => {
     }
   );
 
-  Object.values(tools).forEach((tool) => {
-    server.registerTool(
-      tool.name,
-      {
-        title: tool.title,
-        description: tool.description,
-        inputSchema: tool.inputSchema,
-        annotations: {
+  // Only read-only tools unless HOSTMAN_ALLOW_WRITES=true: everything else
+  // creates billed resources or changes running apps.
+  const allowWrites = writesAllowed();
+
+  (Object.values(tools) as ToolDefinition[])
+    .filter((tool) => allowWrites || tool.annotations?.readOnlyHint)
+    .forEach((tool) => {
+      server.registerTool(
+        tool.name,
+        {
           title: tool.title,
-          readOnlyHint: false,
-          destructiveHint: false,
-          idempotentHint: false,
-          openWorldHint: true,
+          description: tool.description,
+          inputSchema: tool.inputSchema,
+          annotations: { title: tool.title, ...(tool.annotations ?? WRITE) },
         },
-      },
-      tool.handler as never
-    );
-  });
+        tool.handler as never
+      );
+    });
 
   Object.values(resources).forEach((resource) => {
     server.registerResource(
@@ -63,7 +68,10 @@ const startServer = async () => {
 
 startServer()
   .then(() => {
-    console.log("Hostman MCP server started");
+    // stderr: stdout carries the MCP protocol and must stay JSON-RPC only.
+    console.error(
+      `Hostman MCP server started (write tools ${writesAllowed() ? "enabled" : "disabled"})`
+    );
   })
   .catch((error) => {
     console.error("Failed to start Hostman MCP server:", error);

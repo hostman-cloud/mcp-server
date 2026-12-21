@@ -44,11 +44,14 @@ export class BaseApiClient {
       return response.data;
     } catch (error: any) {
       if (axios.isAxiosError(error)) {
-        throw new ServerException(
-          Array.isArray(error.message)
-            ? error.message.join("\n")
-            : error.message
-        );
+        // Prefer Hostman's own error text (e.g. "app not found") over axios'
+        // generic "Request failed with status code 404".
+        const apiMessage = error.response?.data?.message;
+        const detail = Array.isArray(apiMessage)
+          ? apiMessage.join("\n")
+          : apiMessage || error.message;
+        const status = error.response?.status;
+        throw new ServerException(status ? `${status} ${detail}` : detail);
       }
       throw error;
     }

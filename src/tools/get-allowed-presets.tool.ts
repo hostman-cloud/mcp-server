@@ -1,3 +1,4 @@
+import { READ_ONLY } from "../types/tool-annotations";
 import { ToolNames } from "../types/tool-names.enum";
 import { createToolResponse } from "../utils";
 import { getAllowedPresetsAction } from "../actions/get-allowed-presets.action";
@@ -54,5 +55,6 @@ export const getAllowedPresetsTool = {
   title: "Fetch allowed application presets",
   description: "Returns the list of available presets for creating an application",
   inputSchema: {},
+  annotations: READ_ONLY,
   handler,
 };

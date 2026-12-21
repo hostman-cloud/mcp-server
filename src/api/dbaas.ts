@@ -15,6 +15,11 @@ import { CreateDbParams } from "../types/create-db-params.type";
 import { Vpc } from "../types/vpc.type";
 import { FloatingIp } from "../types/floating-ip.type";
 import { GetVpcsResponseDto } from "../types/dto/get-vpcs-response.dto";
+import {
+  DatabaseCluster,
+  DatabaseInstance,
+  DatabaseUser,
+} from "../types/database-cluster.type";
 
 export class DbaasApiClient extends BaseApiClient {
   /**
@@ -41,6 +46,46 @@ export class DbaasApiClient extends BaseApiClient {
    */
   async getVpcs(): Promise<GetVpcsResponseDto> {
     return this.get<GetVpcsResponseDto>("/api/v2/vpcs");
+  }
+
+  /**
+   * Get the list of managed database clusters
+   */
+  async getDatabaseClusters(): Promise<DatabaseCluster[]> {
+    const response = await this.get<{ dbs: DatabaseCluster[] }>(
+      "/api/v1/databases"
+    );
+    return response.dbs || [];
+  }
+
+  /**
+   * Get a managed database cluster by ID
+   */
+  async getDatabaseCluster(clusterId: string): Promise<DatabaseCluster> {
+    const response = await this.get<{ db: DatabaseCluster }>(
+      `/api/v1/databases/${clusterId}`
+    );
+    return response.db;
+  }
+
+  /**
+   * Get the users of a database cluster
+   */
+  async getDatabaseUsers(clusterId: string): Promise<DatabaseUser[]> {
+    const response = await this.get<{ admins: DatabaseUser[] }>(
+      `/api/v1/databases/${clusterId}/admins`
+    );
+    return response.admins || [];
+  }
+
+  /**
+   * Get the databases (instances) of a database cluster
+   */
+  async getDatabaseInstances(clusterId: string): Promise<DatabaseInstance[]> {
+    const response = await this.get<{ instances: DatabaseInstance[] }>(
+      `/api/v1/databases/${clusterId}/instances`
+    );
+    return response.instances || [];
   }
 
   /**

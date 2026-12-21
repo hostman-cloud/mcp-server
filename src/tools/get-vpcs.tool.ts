@@ -1,3 +1,4 @@
+import { READ_ONLY } from "../types/tool-annotations";
 import { createToolResponse } from "../utils";
 import { getVpcsAction } from "../actions/get-vpcs.action";
 import { ToolNames } from "../types/tool-names.enum";
@@ -38,5 +39,6 @@ export const getVpcsTool = {
   description:
     "Returns the list of all virtual private clouds (VPCs) for the current user",
   inputSchema: {},
+  annotations: READ_ONLY,
   handler,
 };

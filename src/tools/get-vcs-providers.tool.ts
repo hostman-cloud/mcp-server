@@ -1,3 +1,4 @@
+import { READ_ONLY } from "../types/tool-annotations";
 import { createToolResponse } from "../utils";
 import { getVcsProvidersAction } from "../actions/get-vcs-providers.action";
 import { ToolNames } from "../types/tool-names.enum";
@@ -46,5 +47,6 @@ export const getVcsProvidersTool = {
   title: "Fetch VCS providers",
   description: "Returns the list of all configured VCS providers",
   inputSchema: {},
+  annotations: READ_ONLY,
   handler,
 };
